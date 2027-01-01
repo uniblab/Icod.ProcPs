@@ -17,9 +17,9 @@ delivery (including queued values), priority changes, and status translation.
 Monotonic elapsed-time and periodic scheduling primitives are provided by the
 standalone `Icod.Timing` package. `Icod.ProcPs.Shared` exposes the neutral
 `IProcMatchPatternCompiler` and `IProcMatchPattern` contracts used by the shared
-process-matching engine and has no `Icod.CommandFramework` dependency. The
-`pgrep`, `pkill`, and `pidwait` executables adapt the CommandFramework GNU ERE
-provider to those contracts. ProcPs owns observation provenance and
+process-matching engine. Only the `pgrep`, `pkill`, and `pidwait` executables
+reference `Icod.Expressions` directly and adapt its GNU ERE provider to those
+contracts. ProcPs owns observation provenance and
 semantic-fidelity policy, including `ProcObservationFidelity`.
 
 Linux `/proc` is the authoritative procps-ng data source. The neutral models do

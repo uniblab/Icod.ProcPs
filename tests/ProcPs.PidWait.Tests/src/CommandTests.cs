@@ -25,6 +25,29 @@ using Xunit;
 
 /// <summary>Contains tests for command.</summary>
 public sealed class CommandTests {
+	/// <summary>Verifies that -fx compares the ERE span to the UTF-16 length of the joined arguments.</summary>
+	[Fact]
+	public async Task ExactFullMatchIncludesSupplementaryCharacters() {
+		var control = new FakeControl();
+		using var error = new MemoryStream();
+		var status = await Command.RunAsync(
+			[ "-f", "-x", "worker \U0001F680[[:digit:]]+" ],
+			stdout: Stream.Null,
+			stderr: error,
+			processProvider: new FakeProcessProvider(
+				TestSupport.Process( 101, "worker", 10, arguments: [ "worker", "\U0001F68042" ] ),
+				TestSupport.Process( 202, "worker", 20, arguments: [ "worker", "\U0001F68042", "extra" ] )
+			),
+			supplements: new FakeSupplementProvider(),
+			control: control,
+			accountResolver: new NumericAccounts(),
+			currentProcessIdProvider: static () => 999
+		);
+		Assert.Equal( 0, status );
+		Assert.Equal( 101, Assert.Single( control.Waits ) );
+		Assert.Empty( TestSupport.Text( error ) );
+	}
+
 	/// <summary>Verifies that waits all matching processes through shared control.</summary>
 	[Fact]
 	public async Task WaitsAllMatchingProcessesThroughSharedControl() {

@@ -26,6 +26,52 @@ using Icod.Processes;
 
 /// <summary>Contains tests for command.</summary>
 public sealed class CommandTests {
+	/// <summary>Verifies that a GNU ERE backreference restricts signal delivery to the matching name.</summary>
+	[Fact]
+	public async Task BackreferenceSelectsOnlyTheMatchingProcess() {
+		var control = new FakeControl();
+		using var error = new MemoryStream();
+		var status = await Command.RunAsync(
+			[ "-x", @"(api|job)-\1" ],
+			stdout: Stream.Null,
+			stderr: error,
+			processProvider: new FakeProcessProvider(
+				TestSupport.Process( 101, "job-job", 10 ),
+				TestSupport.Process( 202, "api-job", 20 ),
+				TestSupport.Process( 303, "job-job-1", 30 )
+			),
+			supplements: new FakeSupplementProvider(),
+			control: control,
+			accountResolver: new NumericAccounts(),
+			currentProcessIdProvider: static () => 999
+		);
+		Assert.Equal( 0, status );
+		Assert.Equal( 101, Assert.Single( control.Signals ).Pid );
+		Assert.Empty( TestSupport.Text( error ) );
+	}
+
+	/// <summary>Verifies that a malformed ERE reports a syntax error before any signal is sent.</summary>
+	[Fact]
+	public async Task InvalidPatternDoesNotSignal() {
+		var control = new FakeControl();
+		using var output = new MemoryStream();
+		using var error = new MemoryStream();
+		var status = await Command.RunAsync(
+			[ "[" ],
+			stdout: output,
+			stderr: error,
+			processProvider: new FakeProcessProvider( TestSupport.Process( 101, "worker", 10 ) ),
+			supplements: new FakeSupplementProvider(),
+			control: control,
+			accountResolver: new NumericAccounts(),
+			currentProcessIdProvider: static () => 999
+		);
+		Assert.Equal( 2, status );
+		Assert.Empty( control.Signals );
+		Assert.Empty( TestSupport.Text( output ) );
+		Assert.Equal( $"pkill: unterminated bracket expression{Environment.NewLine}", TestSupport.Text( error ) );
+	}
+
 	/// <summary>Verifies that signal spelling and queue value reach shared control.</summary>
 	[Fact]
 	public async Task SignalSpellingAndQueueValueReachSharedControl() {

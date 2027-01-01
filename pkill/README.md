@@ -14,7 +14,7 @@ pkill [options] <pattern>
 
 `Icod.ProcPs.Pkill` is a managed .NET implementation of procps-ng `pkill(1)`, modeled on procps-ng 4.0.6.
 
-The command uses the same process-selection engine as `pgrep`, but sends a signal to each selected process rather than listing its PID. Signal parsing and process-control operations are supplied through the cross-platform process contracts in `Icod.CommandFramework` and the ProcPs control adapter.
+The command uses the same process-selection engine as `pgrep` and sends a signal to each selected process. The ProcPs control adapter uses `Icod.Processes` for signal parsing and delivery.
 
 If no signal is specified, the command uses the process-control layer's normal `pkill` default signal behavior.
 
@@ -126,7 +126,7 @@ The process-matching engine combines different categories of selection criteria 
     Display version information and exit.
 ```
 
-GNU extended regular-expression matching is supplied by `Icod.CommandFramework`.
+GNU extended regular-expression matching is supplied by `Icod.Expressions`.
 
 ## EXIT STATUS
 

@@ -149,6 +149,7 @@ try {
             'procps/README.md',
             "$toolRoot/DotnetToolSettings.xml",
             "$toolRoot/$assemblyName.dll",
+            "$toolRoot/Icod.Expressions.dll",
             "$toolRoot/free.dll",
             "$toolRoot/pgrep.dll",
             "$toolRoot/pidof.dll",
@@ -171,6 +172,9 @@ try {
             if (-not ($archive.Entries | Where-Object { $_.FullName -eq $entryPath } | Select-Object -First 1)) {
                 throw "Package does not contain required entry '$entryPath'."
             }
+        }
+        if ($null -ne $archive.GetEntry("$toolRoot/Icod.CommandFramework.dll")) {
+            throw 'The tool package still includes the legacy Icod.CommandFramework assembly.'
         }
 
         $readmeEntry = $archive.Entries | Where-Object { $_.FullName -eq $packageReadme } | Select-Object -First 1

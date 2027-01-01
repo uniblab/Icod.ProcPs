@@ -14,7 +14,7 @@ pidwait [options] <pattern>
 
 `Icod.ProcPs.PidWait` is a managed .NET implementation of procps-ng `pidwait(1)`, modeled on procps-ng 4.0.6.
 
-The command uses the shared `pgrep`/`pkill` selection engine to locate matching processes and then waits for the selected process identities through `Icod.CommandFramework` process-wait contracts. Identity/reuse information is retained so a recycled PID is not silently treated as the original target.
+The command uses the shared `pgrep`/`pkill` selection engine to locate matching processes and then waits for the selected process identities through `Icod.Processes`. The control adapter retains process identity information to distinguish the original target from a process that reuses its PID.
 
 ## WAIT OPTIONS
 
@@ -110,7 +110,7 @@ The process-matching engine combines different categories of selection criteria 
     Display version information and exit.
 ```
 
-GNU extended regular-expression matching is supplied by `Icod.CommandFramework`.
+GNU extended regular-expression matching is supplied by `Icod.Expressions`.
 
 ## EXIT STATUS
 

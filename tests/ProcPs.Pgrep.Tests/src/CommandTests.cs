@@ -25,6 +25,38 @@ using Xunit;
 
 /// <summary>Contains tests for command.</summary>
 public sealed class CommandTests {
+	/// <summary>Verifies that pgrep binds to the standalone regex engine.</summary>
+	[Fact]
+	public void ProcessPatternUsesExpressionsAssembly() {
+		var references = typeof( Command ).Assembly.GetReferencedAssemblies();
+		Assert.Contains( references, reference => reference.Name == "Icod.Expressions" );
+		Assert.DoesNotContain( references, reference => reference.Name == "Icod.CommandFramework" );
+	}
+
+	/// <summary>Verifies that -ix uses the longest case-insensitive ERE match for the entire name.</summary>
+	[Fact]
+	public async Task ExactMatchUsesLongestAlternativeIgnoringCase() {
+		using var output = new MemoryStream();
+		using var error = new MemoryStream();
+		var status = await Command.RunAsync(
+			[ "-i", "-x", "app|app-[[:digit:]]+" ],
+			stdout: output,
+			stderr: error,
+			processProvider: new FakeProcessProvider(
+				TestSupport.Process( 101, "APP-42", 10 ),
+				TestSupport.Process( 202, "APP-42x", 20 ),
+				TestSupport.Process( 303, "my-app", 30 )
+			),
+			supplements: new FakeSupplementProvider(),
+			control: new FakeControl(),
+			accountResolver: new NumericAccounts(),
+			currentProcessIdProvider: static () => 999
+		);
+		Assert.Equal( 0, status );
+		Assert.Equal( $"101{Environment.NewLine}", TestSupport.Text( output ) );
+		Assert.Empty( TestSupport.Text( error ) );
+	}
+
 	/// <summary>Verifies that matches gnu extended pattern and prints pid.</summary>
 	[Fact]
 	public async Task MatchesGnuExtendedPatternAndPrintsPid() {
