@@ -10,10 +10,10 @@ procps-ng 4.0.6.
 
 ## Current release status
 
-Version `1.1.4` is a CI/CD and packaging-maintenance release. It does not change
-the intended runtime behavior of the ProcPs commands; the version bump records a
-substantial revision of how the repository validates, packages, and publishes the
-suite.
+Version `1.1.5` moves GNU extended regular expression matching in `pgrep`,
+`pkill`, and `pidwait` to [Icod.Expressions 1.0.0](https://www.nuget.org/packages/Icod.Expressions/1.0.0).
+The commands keep their existing pattern syntax and selection options.
+The suite no longer depends on `Icod.CommandFramework`.
 
 The release pipeline now follows an explicit validation ladder: local
 `build.cmd` and `build.sh` use `Debug`, pull requests elevate to `Staging`,
@@ -30,11 +30,8 @@ packing reuses already validated build output, RID archive production restores
 once before publishing its command set, and package metadata is read from
 MSBuild instead of being inferred from repository-name conventions.
 
-Version `1.1.2` restored normal Windows `uptime` operation when Unix load
-averages are unavailable. That behavior is retained in `1.1.4`: standard
-`uptime` reports the observations Windows can faithfully provide and omits the
-load-average clause rather than synthesizing values, while `uptime --raw`
-remains intentionally strict.
+Since version `1.1.2`, Windows `uptime` omits the load-average clause when
+Unix load averages are unavailable. `uptime --raw` remains strict.
 
 The repository provides familiar process- and system-observation commands such
 as `free`, `hugetop`, `pgrep`, `pkill`, `ps`, `slabtop`, `sysctl` `tload`, 
@@ -98,10 +95,11 @@ It provides the common ProcPs model and behavior for:
 Cross-suite process-control abstractions are supplied by `Icod.Processes`,
 while monotonic elapsed-time and periodic scheduling primitives are supplied by
 `Icod.Timing`. `Icod.ProcPs.Shared` owns its observation-fidelity policy and a
-neutral process-pattern contract. The `pgrep`, `pkill`, and `pidwait` executables
-reference `Icod.Expressions` for managed GNU/POSIX ERE matching and adapt its
-provider to that contract. They continue to use `Icod.CommandFramework` for
-their other command and process contracts.
+neutral process-pattern contract. The `pgrep`, `pkill`, and `pidwait` projects
+each reference `Icod.Expressions` and link the same
+[GNU ERE adapter](build/GnuProcMatchPatternCompiler.cs). The package retains
+the `Icod.CommandFramework.RegularExpressions` namespace and supplies
+`GnuExtendedRegularExpressionProvider` with its GNU compatibility defaults.
 
 Interactive full-screen commands use `Icod.DCurses` over `Icod.Terminal` and
 `Icod.TermInfo`; ProcPs command code owns application policy rather than native

@@ -173,6 +173,9 @@ try {
                 throw "Package does not contain required entry '$entryPath'."
             }
         }
+        if ($null -ne $archive.GetEntry("$toolRoot/Icod.CommandFramework.dll")) {
+            throw 'The tool package still includes the legacy Icod.CommandFramework assembly.'
+        }
 
         $readmeEntry = $archive.Entries | Where-Object { $_.FullName -eq $packageReadme } | Select-Object -First 1
         $packagedReadme = Get-ZipEntryText -Entry $readmeEntry
